@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "default": "DENY",
+  "protocol": { "transport": "stdio", "revision": "2025-11-25", "max_frame_bytes": 65536 },
+  "session": {
+    "max_in_flight": 1,
+    "taint": "STICKY",
+    "unknown_outcome": "STOP",
+    "strike_limit": 2,
+    "strike_action": "CLOSE_SESSION_AND_TERMINATE_JOB"
+  },
+  "approval": {
+    "channel": "LOCAL_OPERATOR",
+    "max_ttl_seconds": 120,
+    "single_use": true,
+    "bound_to": ["session_id", "server_id", "tool_id", "canonical_arguments", "policy_hash", "taint_head_seq", "expires_at"]
+  },
+  "outbound_secrets": {
+    "action": "DENY",
+    "regex_engine": "ECMAScript",
+    "patterns": [
+      { "id": "private-key-marker", "pattern": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----", "flags": "u" },
+      { "id": "credential-assignment", "pattern": "\\b(?:api[_-]?key|access[_-]?token|password|secret)\\s*[:=]\\s*\\S{8,}", "flags": "iu" }
+    ],
+    "entropy": {
+      "token_alphabet": "[A-Za-z0-9_+/=-]",
+      "min_length": 24,
+      "max_length": 128,
+      "minimum_bits_per_character": 3.5,
+      "over_max_length": "DENY"
+    }
+  },
+  "servers": {
+    "local-fixture": {
+      "tools": {
+        "read_note": {
+          "source_class": "UNTRUSTED",
+          "effect": "READ",
+          "clean": "ALLOWLIST",
+          "tainted": "ALLOWLIST",
+          "arguments": {
+            "type": "object",
+            "properties": { "path": { "const": "note.txt" } },
+            "required": ["path"],
+            "additionalProperties": false
+          }
+        },
+        "write_receipt": {
+          "source_class": "TRUSTED",
+          "effect": "PRIVILEGED_WRITE",
+          "clean": "REQUIRE_APPROVAL",
+          "tainted": "REQUIRE_APPROVAL",
+          "arguments": {
+            "type": "object",
+            "properties": {
+              "path": { "const": "receipt.txt" },
+              "text": { "type": "string", "minLength": 1, "maxLength": 1024 }
+            },
+            "required": ["path", "text"],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}
