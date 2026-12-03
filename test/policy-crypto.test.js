@@ -52,3 +52,15 @@ test('additional guard branches', () => {
   assert.throws(() => digestRequest({...d,rawInvalid:Buffer.alloc(65537)}));
   assert.equal(scanValue({x:123},policy.outbound_secrets),null);
 });
+
+test('remaining evaluator decision branches', () => {
+  assert.equal(canonical(null),'null'); assert.equal(canonical(false),'false');
+  assert.equal(canonical([1,'x']), '[1,"x"]');
+  assert.throws(() => canonical(Symbol('x')));
+  assert.equal(scanValue(['password=abcdefgh'],policy.outbound_secrets),'SECRET_PATTERN');
+  assert.equal(scanValue(['ok'],policy.outbound_secrets),null);
+  assert.equal(scanValue({x:{'password=abcdefgh':1}},policy.outbound_secrets),'SECRET_PATTERN');
+  const req = {...base,toolId:'write_receipt',args:{path:'receipt.txt',text:'ok'}};
+  const approval = {id:'g',sessionId:'s',serverId:'local-fixture',toolId:'write_receipt',policyHash:req.policyHash,taintHead:null,canonicalArguments:canonical(req.args),expiresAtMs:2000};
+  assert.equal(evaluate({...req,taintHead:2,approval:{...approval,taintHead:2}}).authorization,'APPROVED');
+});
