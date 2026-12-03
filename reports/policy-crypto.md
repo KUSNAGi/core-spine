@@ -1,0 +1,13 @@
+# Policy and crypto work record
+
+Implemented `lib/policy-crypto.js` as a provisional pure module. Exports: `canonical(value)`, `digestRequest({method,serverId,toolId,args,rawInvalid,key})`, `scanValue(value,config)`, `validArguments(args,schema)`, and `evaluate({policy,sessionId,serverId,toolId,args,policyHash,taintHead,nowMs,approval})`. The caller must pass a fully validated immutable policy snapshot and JSON-compatible parsed values, enforce protocol framing and ensure a grant is atomically consumed with the intent before dispatch.
+
+For invalid requests the caller supplies the exact original UTF-8 bytes of the JSON params value in `rawInvalid`; the digest input is four-byte big-endian prefix length, canonical UTF-8 JSON array `[method,serverId,toolId,"RAW_INVALID"]`, four-byte big-endian raw length, and raw bytes. Maximum raw length is 65536. This framing is a proposed integration contract and must be reviewed with the protocol/replay owners. The key is supplied by a trusted caller; no key storage, operator interface, durable grant consumption, dispatch or protocol extraction is implemented here.
+
+`node --test test/policy-crypto.test.js` passed 3 tests on Node v26.13.1 (canonical ordering, keyed and raw digests, scanner cases, decisions and approval mismatches). This is preliminary coverage only; the 100% statement and branch coverage release gate is not established. Policy loading, duplicate-key detection and validation, RFC 8785 conformance vectors and independent security review remain outstanding. No release or end-to-end security claim is made.
+
+## Follow-up: loading and coverage
+
+Added `lib/policy-loader.js`: `parsePolicy(Buffer)` uses strict UTF-8, JSON grammar validation, a second traversal to detect duplicate keys including escaped equivalents, exact baseline structure and safety values, and SHA-256 over the exact input bytes. This initial loader deliberately accepts only the approved baseline policy, not arbitrary schema-valid alternative configurations. `canonical` rejects sparse arrays, and the test suite includes a representative RFC 8785 serialization vector; this does not establish complete RFC conformance.
+
+On Node v26.13.1, `node --experimental-test-coverage --test test/policy-crypto.test.js test/policy-loader.test.js` passed 6 tests. Node coverage: policy-crypto 100% lines, 98.18% branches; policy-loader 98.80% lines, 81.82% branches. Node reports line rather than statement coverage. The specified 100% evaluator statement and branch gate remains unmet. Additional RFC conformance vectors, independent audit, trusted input/depth handling, protected key storage, local approval UI and atomic grant consumption remain outstanding. The tests are synthetic and do not establish integrated enforcement.
