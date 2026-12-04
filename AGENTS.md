@@ -18,7 +18,7 @@ Use the installed Node runtime and built-in SQLite. Keep zero package dependenci
 ## Windows process and path boundary
 
 - Use Windows named launch targets or absolute executable paths with explicit argument vectors and no shell interpreter. Use a curated environment without inherited credentials or proxy settings. Create the child suspended, assign it to a dedicated kill-on-close Job Object before resuming, and prohibit breakaway. Fail closed on assignment failure. Keep the controlling job handle outside the child and terminate the job on cancellation or shutdown. Job Objects provide lifecycle control. Resource access is a separate boundary.
-- Use a disposable local NTFS fixture directory under a restricted ACL. Pin and verify the workspace root by handle. Allow only the exact fixture filename from policy and reject absolute or drive-relative paths, device/UNC paths, alternate data streams, traversal, reserved names, and symlinks or junctions including ancestor reparse points. The fixture performs the authoritative handle-based validation and uses the validated handle for I/O. Fail closed if the requested object or its ancestry cannot be verified. Treat the controlled fixture process as trusted. Release tests use synthetic data and their own workspace.
+- V1 runs the controlled `local-fixture` server in a provisioned local NTFS directory. The fixture exposes only `read_note` for `note.txt` and `write_receipt` for `receipt.txt`. The operator must provision the fixture, launch assets, and separate SQLite state directory so untrusted principals cannot replace relevant ancestors or entries. This condition must hold from startup through shutdown. The fixture rejects unsafe names, observed symlinks and junctions, and existing files with multiple hard links. It creates an absent receipt exclusively and fails closed on a validation error. Concurrent namespace mutation by a privileged or same-account process is outside v1’s containment guarantee.
 - Use bounded, newline-delimited UTF-8 JSON-RPC over stdin/stdout, and drain stderr separately with bounded diagnostics. Handle split frames, invalid UTF-8, malformed and oversized messages, pipe EOF and backpressure. Negotiate one pinned protocol revision. Reject unsupported methods and server-initiated requests. Keep request IDs scoped to their endpoint and map them to a proxy-owned call ID for the ledger.
 
 ## Ledger and replay invariants
@@ -31,6 +31,8 @@ Use the installed Node runtime and built-in SQLite. Keep zero package dependenci
 ## Release gates
 
 Use a deterministic scripted client in the release suite. Show that a denied action reaches no downstream handler, a second strike closes the Windows process tree, a crash in the dispatch/result interval produces UNKNOWN, and fixture replay produces the same decision with zero tool processes. Test provenance across a synthetic handoff, mismatched approvals, unsafe paths and junctions, framing and broken pipes, and crash recovery. Validate the result with the Windows integration fixture before claiming Windows isolation or Codex compatibility.
+
+Gate 5: On the supported Windows/NTFS setup, demonstrate rejection of traversal, drive-relative paths, ADS, reserved names, pre-existing symlinks and junctions including tested ancestor cases, and multiply linked fixture files. Verify that external sentinels remain unchanged and that unsafe provisioning prevents startup. Record the object types exercised. Handle-relative containment under concurrent path replacement is deferred.
 
 ## Spec file contracts
 
