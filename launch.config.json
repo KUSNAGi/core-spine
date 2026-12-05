@@ -1,0 +1,1 @@
+{"server":"local-fixture","runtime":"process.execPath","args":["src/fixture/local-fixture-server.js","workspaceRoot"],"shell":false}

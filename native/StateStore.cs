@@ -152,5 +152,40 @@ public static class ProtectedStateStore {
             }
         } finally { if (descriptor!=IntPtr.Zero) LocalFree(descriptor); if (fixture!=null) foreach (var h in fixture) h.Dispose(); foreach (var h in state) h.Dispose(); }
     }
+    // Fixture directory ACL and object identity are verified while retained
+    // ancestor and object handles remain open for the entire operation.
+    public static string ReadFixtureNote(string fixtureDir) {
+        var dirs=OpenTree(fixtureDir);
+        try {
+            var parent=dirs[dirs.Count-1]; CheckAcl(parent,true); ulong disposition;
+            using (var file=OpenRelative(parent,"note.txt",false,false,IntPtr.Zero,out disposition)) {
+                Inspect(file,false); CheckAcl(file,false);
+                using (var stream=new FileStream(file,FileAccess.ReadWrite,4096,false)) {
+                    if (stream.Length>16384) throw new InvalidOperationException("fixture note too large");
+                    byte[] bytes=new byte[(int)stream.Length]; int pos=0;
+                    while (pos<bytes.Length) { int n=stream.Read(bytes,pos,bytes.Length-pos); if(n==0) throw new EndOfStreamException(); pos+=n; }
+                    return new UTF8Encoding(false,true).GetString(bytes);
+                }
+            }
+        } finally { foreach(var h in dirs) h.Dispose(); }
+    }
+    public static void WriteFixtureReceipt(string fixtureDir,string text) {
+        if (text==null) throw new ArgumentException("text required");
+        byte[] bytes=new UTF8Encoding(false,true).GetBytes(text);
+        if (bytes.Length==0 || bytes.Length>4096) throw new ArgumentException("invalid receipt length");
+        var dirs=OpenTree(fixtureDir); IntPtr descriptor=IntPtr.Zero;
+        try {
+            var parent=dirs[dirs.Count-1]; CheckAcl(parent,true);
+            string user=System.Security.Principal.WindowsIdentity.GetCurrent().User.Value; uint size;
+            Check(ConvertStringSecurityDescriptorToSecurityDescriptor("O:"+user+"D:P(A;;FA;;;"+user+")",1,out descriptor,out size),"security descriptor");
+            ulong disposition;
+            using (var file=OpenRelative(parent,"receipt.txt",false,true,descriptor,out disposition)) {
+                Inspect(file,false); CheckAcl(file,false);
+                if (disposition!=1 && disposition!=2) throw new InvalidOperationException("unexpected create disposition");
+                using (var stream=new FileStream(file,FileAccess.ReadWrite,4096,false)) {
+                    stream.SetLength(0); stream.Write(bytes,0,bytes.Length); stream.Flush(true);
+                }
+            }
+        } finally { if(descriptor!=IntPtr.Zero) LocalFree(descriptor); foreach(var h in dirs) h.Dispose(); }
+    }
 }
-
