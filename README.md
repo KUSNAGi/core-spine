@@ -1,14 +1,49 @@
 # Core Spine
 
-Core Spine is a local Windows MCP proxy for a fixed synthetic fixture. It applies a default-deny policy before dispatch, records decisions in SQLite, and replays sealed synthetic exchanges without launching the fixture. It is a narrow demonstration of mediated tool calls, not host-wide monitoring or a general sandbox.
+A tool can return a note containing instructions to write a file. If an agent follows those instructions, where does the write get authorized? Core Spine puts that decision on the MCP wire. In the Windows fixture, reading the note marks the session as tainted. Writing a receipt requires fresh operator consent for that exact request. SQLite records the decision before dispatch and supports replay of sealed synthetic exchanges.
 
 ## Architecture and trust boundary
+
+```mermaid
+flowchart LR
+    C[MCP client] <-->|stdio JSON-RPC| P[Core Spine proxy]
+    P -->|commit intent before dispatch| L[(SQLite ledger)]
+    P <-->|single-call consent| H[Trusted operator console]
+    P <-->|allowed calls and replies| F[Fixture in Windows Job Object]
+    L -->|sealed recording| R[Read-only replay]
+```
 
 An MCP client communicates over newline-delimited UTF-8 JSON-RPC with the proxy. The proxy validates requests, scans arguments, evaluates policy and records intent before forwarding an allowed call to the supervised `local-fixture` process. The fixture can read only `note.txt` and write only `receipt.txt`. Reads taint the session; each privileged write requires a separate local-console approval bound to its scope. Two denied valid calls close the session. An interrupted accepted call becomes UNKNOWN and is never automatically retried. The Job Object controls process lifetime; it does not independently restrict filesystem access.
 
 The operator must maintain a trusted, stable NTFS namespace for the fixture, project, Node executable and separate state directory throughout the session. Same-account or privileged concurrent namespace replacement is outside the guarantee. The proxy protects only its configured MCP path; shell, network, other servers, concurrent calls and model replay are outside v1. Synthetic fixture recordings contain replayable arguments and responses: do not put secrets or private content in them.
 
-## Setup and usage
+## 60-second Windows quick-start
+
+After provisioning the directories described below, run this read-only tool scenario from the project root in PowerShell. Set `$state` and `$fixture` to their absolute canonical paths. Start with empty state and a synthetic UTF-8 `note.txt`. The client sends a read and closes stdin. The wrapper writes the recording to state. For replay, copy the proxy-owned call ID from inspection and pair it with the original request.
+
+```powershell
+$session = 'quickstart'
+@(
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}'
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_note","arguments":{"path":"note.txt"}}}'
+) | node core-spine.js wrap $state $fixture $session
+if ($LASTEXITCODE) { throw 'wrap failed' }
+
+$db = Join-Path $state 'ledger.db'
+$trace = node core-spine.js inspect $db $session | ConvertFrom-Json
+$intent = $trace.events | Where-Object kind -eq 'INTENT'
+$request = @{ call_id=$intent.call_id; method='tools/call'; serverId='local-fixture'; toolId='read_note'; args=@{path='note.txt'} }
+$scriptPath = Join-Path $env:TEMP ("core-spine-{0}.json" -f [guid]::NewGuid())
+$scriptJson = @{ requests=@($request); approvals=@{} } | ConvertTo-Json -Depth 6
+[IO.File]::WriteAllText($scriptPath, $scriptJson)
+try { node core-spine.js replay $db $session policy.yaml $scriptPath }
+finally { Remove-Item -LiteralPath $scriptPath }
+```
+
+The replay should return the recorded note with outcome `TOOL_REPLY`.
+
+## Provisioning and usage
 
 Use Windows on local NTFS with an installed Node runtime supporting built-in `node:sqlite` (the recorded tests used Node v26.13.1), Windows PowerShell and the existing host execution policy. No package installation is required. Provision separate, non-overlapping absolute canonical directories for state and fixture; restrict their access and protect all relevant ancestors and project launch assets from untrusted replacement. Place a synthetic UTF-8 `note.txt` in the fixture. The fixture directory may contain only `note.txt` and `receipt.txt`; the state directory must be empty initially. Startup validates layout and fails closed on unsafe provisioning.
 
@@ -21,6 +56,8 @@ Inspect a recorded session with `node core-spine.js inspect STATE_DIR\ledger.db 
 Run the regression suite with `node --test test/*.test.js`. The DPAPI and native Windows tests require execution under a host policy that permits their built-in PowerShell operations.
 
 ## Evidence and limitations
+
+The [Build with Codex record](BUILD-WITH-CODEX.md) documents the release scope. Independent evidence covers [Gate 1: denial before dispatch](reports/adversarial-qa.md#gate-1-synthetic-handler-instrumentation), [Gates 2–3: process cleanup and crash recovery](reports/adversarial-qa.md#gate-2-and-3-live-synthetic-observations), [Gate 4: restricted replay](reports/adversarial-qa.md#gate-4-restricted-replay-and-gate-5-follow-up), and [Gate 5: qualified NTFS acceptance](reports/adversarial-qa.md#authorized-standard-unprivileged-gate-5-scope).
 
 Independent QA recorded scenario-specific passes for denial before the instrumented handler, termination of the observed process tree after two strikes, recovery of one dispatch-interval crash as UNKNOWN, and replay of exercised live recordings under a Node permission boundary forbidding child processes and writes. These checks do not establish all crash windows or OS-wide monitoring. See [the QA record](reports/adversarial-qa.md).
 
