@@ -35,3 +35,23 @@ Confirmed removal of the named interrupted LocalAppData staging root. Fresh regr
 Nagi authorized a qualified standard-unprivileged Windows/NTFS disposition, superseding the preceding hold on actual symbolic-link creation. The architect reviewed this scope: retain symbolic-link detection, and identify actual symbolic-link rejection as untested. The host denied creation of a genuine link; no numeric error code is claimed. The preceding scenario evidence and limitations remain in the QA record. Concurrent namespace replacement remains outside the containment guarantee. The original full symbolic-link test requirement is not represented as fulfilled. Independent QA sign-off on the complete milestone remains required before commit.
 
 Independent QA subsequently passed the scoped M3 source-and-evidence checkpoint after full diff inspection and a 52/52 host regression run. Full release remains on hold: real human-console approval and privileged write integration have not been independently exercised, and remaining release coverage must be completed. This checkpoint does not imply full release sign-off.
+
+## 2026-12-05 release follow-up (in progress)
+
+QA reproduced stdout closure and asynchronous broken-pipe defects. The working tree contains fixes for active and idle output failure and cancellation before dispatch when an approval is pending. A synthetic post-dispatch closure test records the observed reply and taint rather than assuming rollback. Independent QA ran 58/58 regression tests and gave a preliminary pass for the scoped hardening, subject to final staged-diff and documentation review. A restricted disposable live fixture and project copy passed the production layout verifier. The human-console approval and denial test has not been run; full release remains on hold. Gate 5's authorized qualified disposition and its untested actual symbolic-link case remain unchanged.
+
+## V1 checkpoint evidence
+
+Read-only verification of live_console_03 found eight events, one consumed grant, the exact Receipt saved. response, a denied repeat and a SESSION_CLOSED seal. The receipt contained the expected synthetic text. The live runtime assets and interactive harness matched the checkout by SHA-256.
+
+QA withheld final sign-off because the console helper communicates consent through a child process. The live validation passed. The implementation boundary still requires resolution before the release commit.
+
+Nagi clarified the console helper exception in AGENTS.md. On Windows the lifecycle test observed the actual helper PID exit after timeout, explicit cancellation and forced parent termination. The first two cases returned denial.
+
+The real wrapper disconnect check exposed a remaining lifecycle defect. Closing both client pipes during a prompt did not stop the wrapper within five seconds. The harness terminated it. QA withheld release sign-off.
+
+## V1 release candidate after stdin EOF correction
+
+The proxy observes client input independently of the pending prompt and bounds its input queue. EOF during approval cancels the helper and records a denial before sealing. A Windows stdin-only check observed the wrapper, helper and sampled descendants exit. A separate regression closes stdin after dispatch and verifies that the recorded reply reaches the still-open output pipe. Local database and temporary state paths are excluded from the release index.
+
+Independent QA signed off the scoped v1 checkpoint after 60/60 tests and the live Windows EOF retest. The release uses the authorized stable NTFS namespace and qualified Gate 5 acceptance.

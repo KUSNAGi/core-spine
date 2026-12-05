@@ -33,6 +33,17 @@ test('synthetic untrusted response taints the following approval and consumes it
   assert.equal(events[3].authorization,'APPROVED'); assert.equal(events[3].taint_head_seq,events[1].seq);
   assert.equal(counts().dispatched,2); ledger.close();
 });
+test('each identical privileged call requires fresh operator consent',async()=>{
+  let prompts=0;
+  const {ledger,session,counts}=setup({operator:async()=>++prompts === 1});
+  const call={toolId:'write_receipt',args:{path:'receipt.txt',text:'ok'}};
+  assert.equal((await session.call(call)).denied,false);
+  assert.equal((await session.call(call)).reason,'APPROVAL_REQUIRED');
+  assert.equal(prompts,2);
+  assert.equal(counts().dispatched,1);
+  assert.deepEqual(ledger.events('s').filter(e=>e.kind==='INTENT').map(e=>e.authorization),['APPROVED','DENIED']);
+  ledger.close();
+});
 test('dispatch failure is recovered as UNKNOWN and stops the session',async()=>{
   const {ledger,session,counts}=setup({dispatch:async()=>{throw Error('synthetic crash');}});
   await assert.rejects(session.call({toolId:'read_note',args:{path:'note.txt'}}),/OUTCOME_UNKNOWN/);

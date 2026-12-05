@@ -154,3 +154,25 @@ Nagi authorized a qualified disposition for the standard-unprivileged Windows/NT
 ### Independent M3 checkpoint decision
 
 PASS for a scoped M3 source-and-evidence checkpoint commit, not full release sign-off. Independent QA inspected the production paths, complete new source and test/harness files, tracked source changes, specialist reports and authorized scope wording. The regression suite passed 52/52 with scoped host access; inside the restricted sandbox three DPAPI tests failed (49/52). The prior live gate observations remain limited to the scenarios described above. Actual human-console approval and privileged write integration have not been independently exercised; full release readiness remains HOLD pending that validation and remaining release coverage.
+
+### Release follow-up in progress
+
+Independent QA reproduced a closed stdout pipe hanging under backpressure and an asynchronous output error escaping without session cleanup. Subsequent working-tree changes were reviewed and tested for active and idle output failure, approval pending at closure, and a synthetic observed untrusted response after dispatch and closure. The latter records RESULT and TAINT before cleanup; it does not establish rollback or immediate cancellation of in-flight work. Independent regression: 58/58 passed with scoped host access. Preliminary disposition: PASS for scoped hardening and tests, subject to final staged-diff and documentation inspection. The interactive harness was inspected but no human-console approval or live privileged write was performed. Full release remains HOLD pending that validation and final independent review. Gate 5 remains qualified as described above.
+
+### Final human-console scenario
+
+The operator reported completing the live approval and decline in live_console_03. Read-only ledger inspection confirmed read intent 1, taint 2, read result 3, approved write 4 bound to taint 2 and exact receipt reply 5. The repeated request at 6 had no grant, result 7 was DENIED, and event 8 sealed the session normally. One grant was consumed. The synthetic receipt matched the approved arguments. The release suite separately checks attempted reuse of a consumed grant.
+
+Final decision: HOLD. Independent QA verified the state03 ledger, matched all 49 live project files to checkout bytes, and passed 58/58 tests. Gates 1–4 retain their recorded scenario passes and Gate 5 its authorized qualification. The operator UI currently runs in a separate trusted Node child and communicates consent by exit status. The constitution prohibits passing approval controls through a child process without an explicit exception. Release requires an in-process UI or an explicit scope clarification and review of helper lifecycle.
+
+### Operator helper lifecycle review
+
+Nagi authorized the single-call trusted operator UI exception. The Windows console lifecycle harness observes the spawned helper PID during each prompt, supplies no console input and checks process exit after timeout, explicit abort and forced parent termination. Timeout and abort return false. Run node test/manual-operator-lifecycle.js from an attached Windows console.
+
+Independent QA repeated all three PID checks successfully. A live wrap disconnect check then closed both MCP pipes during the displayed prompt. The wrapper was still running five seconds later and the harness terminated it. Prompt cancellation on client disconnect remains unverified. Final disposition: HOLD.
+
+### Retest after the approved stdin EOF rule
+
+The live harness closes stdin while a privileged prompt is open, keeps stdout open for the denial and checks the ledger and observed Windows process tree. A separate controlled post-dispatch regression verifies reply delivery on writable stdout and INTENT, TAINT, RESULT and SEAL ordering. The state03 operator approval scenario remains the evidence for the successful write on the earlier candidate.
+
+Final independent decision: PASS for the scoped v1 Windows/NTFS release checkpoint under the authorized helper and Gate 5 amendments. All 60 host regression tests passed. Independent stdin-only EOF validation observed the wrapper, helper and sampled descendants exit, a denied intent and result, a seal and zero grants. The Windows production files matched the reviewed checkout. Process sampling was point-in-time. Gates 1 through 4 retain their recorded scenario limits, and genuine symbolic-link rejection remains untested.

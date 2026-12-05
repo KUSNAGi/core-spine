@@ -1,0 +1,10 @@
+# Local fixture recordings and SQLite sidecars
+*.db
+*.sqlite
+*-wal
+*-shm
+*-journal
+/state/
+/state[0-9]*/
+/tmp/
+/temp/

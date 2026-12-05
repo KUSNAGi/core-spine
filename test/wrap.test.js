@@ -13,7 +13,9 @@ function fake() {
 const init=[{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-11-25'}},{jsonrpc:'2.0',method:'notifications/initialized'}];
 test('wrap composes supervised stream, policy, ledger and separate approval',async()=>{
   const f=setup(), t=fake(); let approvals=0;
-  const io=caller([...init,{jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'read_note',arguments:{path:'wrong'}}},{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'read_note',arguments:{path:'note.txt'}}},{jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'write_receipt',arguments:{path:'receipt.txt',text:'synthetic'}}}]);
+  const input=new PassThrough(); let result='';
+  const io={input,output:new Writable({write(c,e,cb){result+=c;if(result.trim().split('\n').length===4) input.end();cb();}}),frames:()=>result.trim().split('\n').filter(Boolean).map(JSON.parse)};
+  input.write([...init,{jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'read_note',arguments:{path:'wrong'}}},{jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'read_note',arguments:{path:'note.txt'}}},{jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'write_receipt',arguments:{path:'receipt.txt',text:'synthetic'}}}].map(JSON.stringify).join('\n')+'\n');
   try {await runSyntheticWrap({ledger:f.ledger,sessionId:'s',policyBytes,...io,clock:()=>1000,transportFactory:async()=>t,operator:async()=>{approvals++;return true;}}); assert.equal(t.calls(),2); assert.equal(t.terminations(),1); assert.equal(approvals,1); assert.equal(io.frames()[1].error.message,'INVALID_ARGUMENTS'); assert.equal(io.frames()[3].result.content[0].text,'Receipt saved.'); const db=new DatabaseSync(f.file,{readOnly:true}); try {assert.deepEqual(db.prepare('SELECT kind FROM events ORDER BY seq').all().map(x=>x.kind),['INTENT','RESULT','INTENT','TAINT','RESULT','INTENT','RESULT','SEAL']);} finally {db.close();}} finally {fs.rmSync(f.dir,{recursive:true,force:true});}
 });
 test('mismatched policy rejects before transport launch',async()=>{
