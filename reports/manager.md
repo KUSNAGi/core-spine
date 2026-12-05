@@ -2,7 +2,7 @@
 
 ## 2026-12-03: baseline and Phase 1 authorization
 
-- Nagi approved AGENTS.md, ledger.sql, and policy.yaml and authorized Phase 1, isolated specialist implementation, and independent adversarial audit.
+- NKiaX approved AGENTS.md, ledger.sql, and policy.yaml and authorized Phase 1, isolated specialist implementation, and independent adversarial audit.
 - The project is an individual entry. Scope remains mediated MCP traffic and synthetic defensive fixtures. Publication and submission are not authorized.
 - The three specifications were copied from the review folder without intentional changes. Baseline commit: 3e54c13, containing the three specs and BUILD-WITH-CODEX.md. Repository is separate from ShopLedger; the ShopLedger checkout was not altered.
 - Approved resolutions: RAW_INVALID domain-tagged canonical UTF-8 raw params framing for invalid denied requests; ACL-restricted external state and DPAPI-protected HMAC key; BEGIN IMMEDIATE transaction for intent/grant consumption and taint/result; Windows native helper using built-in C# or PowerShell P/Invoke for suspended Job Object supervision and handle-pinned NTFS validation, including safe receipt creation.
@@ -32,7 +32,7 @@ Confirmed removal of the named interrupted LocalAppData staging root. Fresh regr
 
 ## 2026-12-05 authorized Gate 5 disposition
 
-Nagi authorized a qualified standard-unprivileged Windows/NTFS disposition, superseding the preceding hold on actual symbolic-link creation. The architect reviewed this scope: retain symbolic-link detection, and identify actual symbolic-link rejection as untested. The host denied creation of a genuine link; no numeric error code is claimed. The preceding scenario evidence and limitations remain in the QA record. Concurrent namespace replacement remains outside the containment guarantee. The original full symbolic-link test requirement is not represented as fulfilled. Independent QA sign-off on the complete milestone remains required before commit.
+NKiaX authorized a qualified standard-unprivileged Windows/NTFS disposition, superseding the preceding hold on actual symbolic-link creation. The architect reviewed this scope: retain symbolic-link detection, and identify actual symbolic-link rejection as untested. The host denied creation of a genuine link; no numeric error code is claimed. The preceding scenario evidence and limitations remain in the QA record. Concurrent namespace replacement remains outside the containment guarantee. The original full symbolic-link test requirement is not represented as fulfilled. Independent QA sign-off on the complete milestone remains required before commit.
 
 Independent QA subsequently passed the scoped M3 source-and-evidence checkpoint after full diff inspection and a 52/52 host regression run. Full release remains on hold: real human-console approval and privileged write integration have not been independently exercised, and remaining release coverage must be completed. This checkpoint does not imply full release sign-off.
 
@@ -46,7 +46,7 @@ Read-only verification of live_console_03 found eight events, one consumed grant
 
 QA withheld final sign-off because the console helper communicates consent through a child process. The live validation passed. The implementation boundary still requires resolution before the release commit.
 
-Nagi clarified the console helper exception in AGENTS.md. On Windows the lifecycle test observed the actual helper PID exit after timeout, explicit cancellation and forced parent termination. The first two cases returned denial.
+NKiaX clarified the console helper exception in AGENTS.md. On Windows the lifecycle test observed the actual helper PID exit after timeout, explicit cancellation and forced parent termination. The first two cases returned denial.
 
 The real wrapper disconnect check exposed a remaining lifecycle defect. Closing both client pipes during a prompt did not stop the wrapper within five seconds. The harness terminated it. QA withheld release sign-off.
 

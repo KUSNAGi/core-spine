@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Core Spine is a Windows-native local MCP proxy that enforces deterministic tool policy and replays recorded protocol exchanges. Release v1 covers one configured MCP server, one disposable fixture directory, one untrusted read tool, one approval-gated write tool, and one in-flight tool call per session. The approved scope allows one month of implementation after spec review. Implementation begins only after Nagi approves these three specs.
+Core Spine is a Windows-native local MCP proxy that enforces deterministic tool policy and replays recorded protocol exchanges. Release v1 covers one configured MCP server, one disposable fixture directory, one untrusted read tool, one approval-gated write tool, and one in-flight tool call per session. The approved scope allows one month of implementation after spec review. Implementation begins only after NKiaX approves these three specs.
 
 Use the installed Node runtime and built-in SQLite. Keep zero package dependencies and no cloud service requirement for the fixture, tests, or replay. The public demo may use synthetic inputs with an isolated Codex profile as an optional integration check. Record which Codex calls the proxy actually observes. Proxy enforcement covers the configured MCP path. Host-wide monitoring, arbitrary shell and network tools, running third-party servers, HTTP/SSE, concurrent calls, workspace rewind, and model replay are outside v1.
 
@@ -34,7 +34,7 @@ Use a deterministic scripted client in the release suite. Show that a denied act
 
 Gate 5: On the supported Windows/NTFS setup, demonstrate rejection of traversal, drive-relative paths, ADS, reserved names, pre-existing symlinks and junctions including tested ancestor cases, and multiply linked fixture files. Verify that external sentinels remain unchanged and that unsafe provisioning prevents startup. Record the object types exercised. Handle-relative containment under concurrent path replacement is deferred.
 
-For the standard-unprivileged Windows/NTFS v1 checkpoint, Nagi authorized qualified Gate 5 acceptance on 2026-12-05. The live checks rejected traversal, drive-relative paths, ADS and reserved names. A multiply linked fixture file, a fixture-root junction and an ancestor junction prevented startup, and the external sentinel remained unchanged. Windows denied creation of a genuine symbolic link. Symbolic-link detection remains required, and rejection of an actual symbolic link remains untested. This qualification applies to release acceptance on that setup.
+For the standard-unprivileged Windows/NTFS v1 checkpoint, NKiaX authorized qualified Gate 5 acceptance on 2026-12-05. The live checks rejected traversal, drive-relative paths, ADS and reserved names. A multiply linked fixture file, a fixture-root junction and an ancestor junction prevented startup, and the external sentinel remained unchanged. Windows denied creation of a genuine symbolic link. Symbolic-link detection remains required, and rejection of an actual symbolic link remains untested. This qualification applies to release acceptance on that setup.
 
 ## Spec file contracts
 

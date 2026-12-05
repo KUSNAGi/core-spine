@@ -149,7 +149,7 @@ Gate 5 additional actual CLI checks: traversal `../escape.txt`, drive-relative `
 
 ### Authorized standard-unprivileged Gate 5 scope
 
-Nagi authorized a qualified disposition for the standard-unprivileged Windows/NTFS setup on 2026-12-05. The exercised object types and outcomes are exactly those in the preceding paragraph. Symbolic-link detection remains in the implementation, but the host denied creation of a genuine symbolic link and actual symbolic-link rejection remains untested. No numeric Windows error code was established. This does not satisfy the original full symlink test matrix or prove containment under concurrent namespace replacement. Historical HOLD entries describe the earlier, broader acceptance criterion; the qualified disposition does not erase those limitations.
+NKiaX authorized a qualified disposition for the standard-unprivileged Windows/NTFS setup on 2026-12-05. The exercised object types and outcomes are exactly those in the preceding paragraph. Symbolic-link detection remains in the implementation, but the host denied creation of a genuine symbolic link and actual symbolic-link rejection remains untested. No numeric Windows error code was established. This does not satisfy the original full symlink test matrix or prove containment under concurrent namespace replacement. Historical HOLD entries describe the earlier, broader acceptance criterion; the qualified disposition does not erase those limitations.
 
 ### Independent M3 checkpoint decision
 
@@ -167,7 +167,7 @@ Final decision: HOLD. Independent QA verified the state03 ledger, matched all 49
 
 ### Operator helper lifecycle review
 
-Nagi authorized the single-call trusted operator UI exception. The Windows console lifecycle harness observes the spawned helper PID during each prompt, supplies no console input and checks process exit after timeout, explicit abort and forced parent termination. Timeout and abort return false. Run node test/manual-operator-lifecycle.js from an attached Windows console.
+NKiaX authorized the single-call trusted operator UI exception. The Windows console lifecycle harness observes the spawned helper PID during each prompt, supplies no console input and checks process exit after timeout, explicit abort and forced parent termination. Timeout and abort return false. Run node test/manual-operator-lifecycle.js from an attached Windows console.
 
 Independent QA repeated all three PID checks successfully. A live wrap disconnect check then closed both MCP pipes during the displayed prompt. The wrapper was still running five seconds later and the harness terminated it. Prompt cancellation on client disconnect remains unverified. Final disposition: HOLD.
 
