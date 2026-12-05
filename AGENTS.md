@@ -34,6 +34,8 @@ Use a deterministic scripted client in the release suite. Show that a denied act
 
 Gate 5: On the supported Windows/NTFS setup, demonstrate rejection of traversal, drive-relative paths, ADS, reserved names, pre-existing symlinks and junctions including tested ancestor cases, and multiply linked fixture files. Verify that external sentinels remain unchanged and that unsafe provisioning prevents startup. Record the object types exercised. Handle-relative containment under concurrent path replacement is deferred.
 
+For the standard-unprivileged Windows/NTFS v1 checkpoint, Nagi authorized qualified Gate 5 acceptance on 2026-12-05. The live checks rejected traversal, drive-relative paths, ADS and reserved names. A multiply linked fixture file, a fixture-root junction and an ancestor junction prevented startup, and the external sentinel remained unchanged. Windows denied creation of a genuine symbolic link. Symbolic-link detection remains required, and rejection of an actual symbolic link remains untested. This qualification applies to release acceptance on that setup.
+
 ## Spec file contracts
 
 - The starter policy is YAML 1.2 in its JSON-compatible subset. Parse that subset with the built-in JSON parser after duplicate-key detection. Reject unknown policy keys and types at startup. Implement only the argument-schema keywords present in this file. A prevalidated policy snapshot is identified by the SHA-256 of its exact UTF-8 file bytes. The external launch configuration binds the policy's server ID to the trusted local fixture executable. Treat a tool response as trusted only while its reviewed contract prevents it from echoing, embedding, or drawing on untrusted input.
